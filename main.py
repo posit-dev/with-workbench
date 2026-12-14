@@ -14,6 +14,9 @@ IMAGE_PREVIEW = "rstudio/rstudio-workbench-preview"
 DEFAULT_VERSION = "release"
 DEFAULT_PORT = 8787
 DEFAULT_USER = "testuser"
+# Seconds the Docker client waits for a daemon reply. docker-py's 60 s default
+# is shorter than container create can take on a busy CI runner.
+DOCKER_CLIENT_TIMEOUT = 300
 
 
 def parse_args():
@@ -109,7 +112,7 @@ def parse_image_spec(image: str) -> tuple[str, str]:
 def get_docker_client():
     """Get Docker client, with friendly error if Docker isn't running."""
     try:
-        return docker.from_env()
+        return docker.from_env(timeout=DOCKER_CLIENT_TIMEOUT)
     except docker.errors.DockerException:
         raise RuntimeError(
             "Cannot connect to Docker. Is Docker Desktop running?"

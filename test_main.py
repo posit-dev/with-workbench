@@ -13,6 +13,13 @@ import main
 # === Version/Tag Mapping ===
 
 
+def test_get_docker_client_uses_long_timeout():
+    with patch("main.docker.from_env") as from_env:
+        main.get_docker_client()
+    from_env.assert_called_once_with(timeout=main.DOCKER_CLIENT_TIMEOUT)
+    assert main.DOCKER_CLIENT_TIMEOUT > 60
+
+
 def test_get_docker_tag_release():
     assert main.get_docker_tag("release") == (main.IMAGE, "jammy")
 
@@ -824,6 +831,9 @@ if __name__ == "__main__":
 
     test_run_workbench_command_empty_command_is_start_only()
     print("✓ test_run_workbench_command_empty_command_is_start_only passed")
+
+    test_get_docker_client_uses_long_timeout()
+    print("✓ test_get_docker_client_uses_long_timeout passed")
 
     test_get_docker_tag_release()
     print("✓ test_get_docker_tag_release passed")
